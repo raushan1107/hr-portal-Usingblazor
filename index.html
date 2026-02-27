@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Portal Capstone - Lab Guide</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #ffffff;
+    color: #1b1b1b;
+}
+
+/* Header */
+.header {
+    background: #f3f2f1;
+    padding: 18px 30px;
+    border-bottom: 1px solid #ddd;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.header p {
+    margin: 5px 0 0 0;
+    font-size: 14px;
+    color: #555;
+}
+
+/* Layout */
+.layout {
+    display: flex;
+    min-height: calc(100vh - 80px);
+}
+
+/* Sidebar */
+.sidebar {
+    width: 260px;
+    background: #faf9f8;
+    padding: 20px;
+    border-right: 1px solid #ddd;
+    overflow-y: auto;
+}
+
+.sidebar h3 {
+    font-size: 15px;
+    margin-top: 25px;
+    margin-bottom: 10px;
+}
+
+.sidebar a {
+    display: block;
+    text-decoration: none;
+    color: #0078d4;
+    font-size: 14px;
+    margin: 6px 0;
+}
+
+.sidebar a:hover {
+    text-decoration: underline;
+}
+
+/* Content */
+.content {
+    flex: 1;
+    padding: 40px;
+    max-width: 900px;
+}
+
+h2 {
+    border-bottom: 2px solid #0078d4;
+    padding-bottom: 6px;
+    margin-top: 40px;
+}
+
+h3 {
+    margin-top: 25px;
+}
+
+/* Steps */
+.step {
+    margin-bottom: 40px;
+}
+
+.note {
+    background: #fdf6ec;
+    padding: 12px;
+    border-left: 4px solid #ffb900;
+    margin: 15px 0;
+    font-size: 14px;
+}
+
+/* Code Blocks */
+pre {
+    background: #f3f2f1;
+    padding: 15px;
+    overflow-x: auto;
+    border-radius: 6px;
+    position: relative;
+    font-size: 13px;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #0078d4;
+    color: white;
+    border: none;
+    padding: 4px 10px;
+    font-size: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.copy-btn:hover {
+    background: #005a9e;
+}
+
+/* Collapsible */
+details {
+    margin: 15px 0;
+}
+
+summary {
+    cursor: pointer;
+    font-weight: 600;
+    padding: 6px 0;
+}
+
+/* Footer */
+.footer {
+    text-align: center;
+    padding: 20px;
+    background: #f3f2f1;
+    border-top: 1px solid #ddd;
+    font-size: 14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1> RR SKillverse </h1>
+    <h2>HR Portal Capstone Project – Blazor Server (.NET 6)</h2>
+    <p>Lab Guide (HR Portal Capstone) </p>
+</div>
+
+<div class="layout">
+
+<div class="sidebar">
+    <h3>Getting Started</h3>
+    <a href="#prerequisites">Prerequisites</a>
+    <a href="#create-project">Create Project</a>
+    <a href="#structure">Project Structure</a>
+
+    <h3>Core Implementation</h3>
+    <a href="#models">Models</a>
+    <a href="#repository">Repository Pattern</a>
+    <a href="#state">State Management</a>
+    <a href="#login">Login Page</a>
+    <a href="#layout-update">Layout Update</a>
+    <a href="#employees-list">Employee List</a>
+    <a href="#components">Components</a>
+    <a href="#forms">Create & Edit Forms</a>
+</div>
+
+<div class="content">
+
+<!-- PREREQUISITES -->
+<section id="prerequisites" class="step">
+<h2>Step 0 – Prerequisites</h2>
+
+<ul>
+<li>Install .NET 6 SDK</li>
+<li>Install Visual Studio 2022</li>
+<li>Select ASP.NET & Web Development workload</li>
+</ul>
+</section>
+
+<!-- CREATE PROJECT -->
+<section id="create-project" class="step">
+<h2>Step 1 – Create the Project</h2>
+
+<p>Create a new Blazor Server project.</p>
+
+<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button>
+dotnet new blazorserver -n HRPortal
+cd HRPortal
+</pre>
+
+<div class="note">
+Run the project once to confirm everything works.
+</div>
+</section>
+
+<!-- STRUCTURE -->
+<section id="structure" class="step">
+<h2>Step 2 – Organize Project Structure</h2>
+
+<p>Create the following folders:</p>
+
+<ul>
+<li>Models</li>
+<li>Services</li>
+<li>Shared/Components</li>
+<li>Pages/Employees</li>
+</ul>
+</section>
+
+<!-- MODELS -->
+<section id="models" class="step">
+<h2>Step 3 – Create Models</h2>
+
+<details>
+<summary>DepartmentType.cs</summary>
+<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button>
+public enum DepartmentType
+{
+    IT,
+    HR,
+    Finance,
+    Sales
+}
+</pre>
+</details>
+
+<details>
+<summary>Employee.cs</summary>
+<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button>
+using System.ComponentModel.DataAnnotations;
+
+public class Employee
+{
+    public int Id { get; set; }
+
+    [Required]
+    public string Name { get; set; }
+
+    [Required]
+    public string Email { get; set; }
+
+    public DepartmentType Department { get; set; }
+
+    public decimal Salary { get; set; }
+}
+</pre>
+</details>
+
+</section>
+
+<!-- REPOSITORY -->
+<section id="repository" class="step">
+<h2>Step 4 – Implement Repository Pattern</h2>
+
+<p>We separate data access logic from UI components.</p>
+
+<details>
+<summary>IEmployeeRepository.cs</summary>
+<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button>
+public interface IEmployeeRepository
+{
+    List&lt;Employee&gt; GetAll();
+    Employee GetById(int id);
+    void Add(Employee employee);
+    void Update(Employee employee);
+    void Delete(int id);
+}
+</pre>
+</details>
+
+<details>
+<summary>EmployeeRepository.cs</summary>
+<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button>
+public class EmployeeRepository : IEmployeeRepository
+{
+    private readonly List&lt;Employee&gt; employees = new();
+
+    public List&lt;Employee&gt; GetAll() =&gt; employees;
+
+    public Employee GetById(int id)
+        =&gt; employees.FirstOrDefault(e =&gt; e.Id == id);
+
+    public void Add(Employee employee)
+    {
+        employee.Id = employees.Count + 1;
+        employees.Add(employee);
+    }
+
+    public void Update(Employee employee)
+    {
+        var existing = GetById(employee.Id);
+        if (existing != null)
+        {
+            existing.Name = employee.Name;
+            existing.Email = employee.Email;
+            existing.Department = employee.Department;
+            existing.Salary = employee.Salary;
+        }
+    }
+
+    public void Delete(int id)
+    {
+        var emp = GetById(id);
+        if (emp != null)
+            employees.Remove(emp);
+    }
+}
+</pre>
+</details>
+
+<p>Register in <strong>Program.cs</strong>:</p>
+
+<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button>
+builder.Services.AddScoped&lt;IEmployeeRepository, EmployeeRepository&gt;();
+</pre>
+
+</section>
+
+
+
+<!-- STATE -->
+<section id="state" class="step">
+<h2>Step 5 – Implement State Management</h2>
+
+<details>
+<summary>AppState.cs</summary>
+<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button>
+public class AppState
+{
+    public string CurrentUser { get; set; }
+}
+</pre>
+</details>
+
+<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button>
+builder.Services.AddScoped&lt;AppState&gt;();
+</pre>
+
+</section>
+
+
+
+<!-- LOGIN -->
+<section id="login" class="step">
+<h2>Step 6 – Create Login Page</h2>
+
+<details>
+<summary>Pages/Login.razor</summary>
+<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button>
+@page "/login"
+@inject AppState appState
+@inject NavigationManager nav
+
+&lt;h3&gt;Login&lt;/h3&gt;
+
+&lt;input @bind="username" placeholder="Enter Username" /&gt;
+&lt;button @onclick="Login"&gt;Login&lt;/button&gt;
+
+@code {
+    string username;
+
+    void Login()
+    {
+        appState.CurrentUser = username;
+        nav.NavigateTo("/employees");
+    }
+}
+</pre>
+</details>
+
+</section>
+
+
+
+<!-- LAYOUT -->
+<section id="layout-update" class="step">
+<h2>Step 7 – Update Layout</h2>
+
+<details>
+<summary>Shared/MainLayout.razor</summary>
+<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button>
+@inject AppState appState
+
+&lt;CascadingValue Value="appState.CurrentUser"&gt;
+    &lt;div&gt;
+        &lt;h2&gt;HR Portal&lt;/h2&gt;
+        &lt;p&gt;User: @appState.CurrentUser&lt;/p&gt;
+        @Body
+    &lt;/div&gt;
+&lt;/CascadingValue&gt;
+</pre>
+</details>
+
+</section>
+
+
+
+<!-- EMPLOYEES LIST -->
+<section id="employees-list" class="step">
+<h2>Step 8 – Create Employee List Page</h2>
+
+<details>
+<summary>Pages/Employees/Index.razor</summary>
+<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button>
+@page "/employees"
+@inject IEmployeeRepository repository
+@inject NavigationManager nav
+
+&lt;h3&gt;Employees&lt;/h3&gt;
+
+&lt;button @onclick="Create"&gt;Add Employee&lt;/button&gt;
+
+@foreach (var emp in repository.GetAll())
+{
+    &lt;div&gt;
+        &lt;p&gt;@emp.Name&lt;/p&gt;
+        &lt;button @onclick="() =&gt; Edit(emp.Id)"&gt;Edit&lt;/button&gt;
+        &lt;button @onclick="() =&gt; Delete(emp.Id)"&gt;Delete&lt;/button&gt;
+    &lt;/div&gt;
+}
+
+@code {
+    void Create() =&gt; nav.NavigateTo("/employees/create");
+    void Edit(int id) =&gt; nav.NavigateTo($"/employees/edit/{id}");
+    void Delete(int id) =&gt; repository.Delete(id);
+}
+</pre>
+</details>
+
+</section>
+
+
+
+<!-- FORMS -->
+<section id="forms" class="step">
+<h2>Step 9 – Create Employee Form</h2>
+
+<details>
+<summary>Pages/Employees/Create.razor</summary>
+<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button>
+@page "/employees/create"
+@using HRPortal.Models
+@inject IEmployeeRepository repository
+@inject NavigationManager nav
+
+&lt;h3&gt;Create Employee&lt;/h3&gt;
+
+&lt;EditForm Model="@employee" OnValidSubmit="Save"&gt;
+    &lt;DataAnnotationsValidator /&gt;
+    &lt;ValidationSummary /&gt;
+
+    &lt;InputText @bind-Value="employee.Name" /&gt;
+    &lt;InputText @bind-Value="employee.Email" /&gt;
+
+    &lt;button type="submit"&gt;Save&lt;/button&gt;
+&lt;/EditForm&gt;
+
+@code {
+    Employee employee = new();
+
+    void Save()
+    {
+        repository.Add(employee);
+        nav.NavigateTo("/employees");
+    }
+}
+</pre>
+</details>
+
+</section>
+<!-- EDIT PAGE -->
+<section id="edit-page" class="step">
+<h2>Step 13 – Edit Employee Page</h2>
+
+<p>This page allows updating an existing employee using route parameter binding.</p>
+
+<details>
+<summary>Pages/Employees/Edit.razor</summary>
+<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button>
+@page "/employees/edit/{Id:int}"
+@using HRPortal.Models
+@inject IEmployeeRepository repository
+@inject NavigationManager nav
+
+&lt;h3&gt;Edit Employee&lt;/h3&gt;
+
+@if (employee == null)
+{
+    &lt;p&gt;Loading...&lt;/p&gt;
+}
+else
+{
+    &lt;EditForm Model="@employee" OnValidSubmit="Update"&gt;
+        &lt;DataAnnotationsValidator /&gt;
+        &lt;ValidationSummary /&gt;
+
+        &lt;div&gt;
+            &lt;label&gt;Name&lt;/label&gt;
+            &lt;InputText @bind-Value="employee.Name" /&gt;
+        &lt;/div&gt;
+
+        &lt;div&gt;
+            &lt;label&gt;Email&lt;/label&gt;
+            &lt;InputText @bind-Value="employee.Email" /&gt;
+        &lt;/div&gt;
+
+        &lt;button type="submit"&gt;Update&lt;/button&gt;
+    &lt;/EditForm&gt;
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    Employee employee;
+
+    protected override void OnInitialized()
+    {
+        employee = repository.GetById(Id) ?? new Employee();
+    }
+
+    void Update()
+    {
+        repository.Update(employee);
+        nav.NavigateTo("/employees");
+    }
+}
+</pre>
+</details>
+
+<div class="note">
+✔ Demonstrates Route Parameters<br/>  
+✔ Demonstrates EditForm  <br/>  
+✔ Demonstrates DataAnnotations  <br/>  
+✔ Demonstrates Repository Pattern  <br/>  
+✔ Demonstrates NavigationManager  <br/>  
+</div>
+
+</section>
+
+<!-- ARCHITECTURE SUMMARY -->
+<section id="architecture" class="step">
+
+<h3>Application Layers</h3>
+<ul>
+<li><strong>UI Layer</strong> – Razor Components (Pages & Shared Components)</li>
+<li><strong>State Layer</strong> – AppState (Scoped Service)</li>
+<li><strong>Data Layer</strong> – Repository Pattern (IEmployeeRepository)</li>
+<li><strong>Persistence Layer</strong> – ProtectedLocalStorage (Browser Storage)</li>
+</ul>
+
+<h3>Request Flow Diagram</h3>
+<pre>
+User Action
+    ↓
+Razor Component (UI)
+    ↓
+EventCallback → Parent Component
+    ↓
+Repository (Data Layer)
+    ↓
+Update List
+    ↓
+UI Re-render (Blazor Diffing Engine)
+</pre>
+
+<h3>State Flow</h3>
+<pre>
+Login Page
+    ↓
+AppState.CurrentUser set
+    ↓
+Stored in ProtectedLocalStorage
+    ↓
+MainLayout restores state on refresh
+    ↓
+CascadingValue shares AppState globally
+</pre>
+
+<h3>Concepts Covered in This Capstone</h3>
+
+<ul>
+<li>✔ Routing & Navigation</li>
+<li>✔ Dependency Injection</li>
+<li>✔ Repository Pattern</li>
+<li>✔ Razor Components</li>
+<li>✔ Component Parameters</li>
+<li>✔ EventCallback</li>
+<li>✔ Cascading Values</li>
+<li>✔ Forms & Validation</li>
+<li>✔ EditForm & Input Components</li>
+<li>✔ State Management (Scoped + Browser)</li>
+<li>✔ Lifecycle Methods</li>
+<li>✔ Performance Optimization (@key)</li>
+</ul>
+
+</section>
+
+
+<!-- AUTHOR SECTION -->
+<section class="step">
+<h2>About the Author</h2>
+
+<p>
+Designed and structured by <strong>Raushan Ranjan</strong><br/>
+Microsoft Certified Trainer (MCT)<br/>
+Azure Developer | .NET developer | Power Platform Developer | AI Developer | QT Developer
+</p>
+
+<p>
+If this lab guide helped you:
+</p>
+
+<ul>
+<li>💼 Connect with me on <a href="https://www.linkedin.com/in/raushanranjan/" target="_blank">LinkedIn</a></li>
+<li>✍ Leave a professional recommendation</li>
+<li>📢 Share with fellow developers</li>
+</ul>
+
+<p>
+Let’s connect and build enterprise-grade solutions together.
+</p>
+
+</section>
+</div>
+</div>
+
+
+<div class="footer">
+Created by Raushan Ranjan | Blazor Learning Series
+</div>
+
+<script>
+function copyCode(button) {
+    const code = button.parentElement.innerText.replace("Copy", "").trim();
+    navigator.clipboard.writeText(code);
+    button.innerText = "Copied!";
+    setTimeout(() => button.innerText = "Copy", 2000);
+}
+</script>
+
+</body>
+</html>
